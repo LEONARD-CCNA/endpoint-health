@@ -1,0 +1,210 @@
+{
+  "tool": "endpoint-health",
+  "version": "1.0.0",
+  "overall": "pass",
+  "counts": {
+    "fail": 0,
+    "warn": 0,
+    "unknown": 0,
+    "info": 0,
+    "pass": 13
+  },
+  "results": [
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on C:",
+      "status": "pass",
+      "detail": "302 GB free of 476 GB (63%).",
+      "fix": ""
+    },
+    {
+      "id": "MEM-01",
+      "area": "Memory",
+      "title": "Available memory",
+      "status": "pass",
+      "detail": "9.2 GB of 16.0 GB available (57%).",
+      "fix": ""
+    },
+    {
+      "id": "CPU-01",
+      "area": "CPU",
+      "title": "Processor load",
+      "status": "pass",
+      "detail": "The processor was 14% busy when the check ran.",
+      "fix": ""
+    },
+    {
+      "id": "UPT-01",
+      "area": "Updates",
+      "title": "Time since last restart",
+      "status": "pass",
+      "detail": "Restarted 2 days ago.",
+      "fix": ""
+    },
+    {
+      "id": "UPD-01",
+      "area": "Updates",
+      "title": "Windows updates",
+      "status": "pass",
+      "detail": "The last update was installed 9 days ago (09 Dec 2026).",
+      "fix": ""
+    },
+    {
+      "id": "UPD-03",
+      "area": "Updates",
+      "title": "Automatic updates",
+      "status": "pass",
+      "detail": "Updates install automatically.",
+      "fix": ""
+    },
+    {
+      "id": "FW-01",
+      "area": "Firewall",
+      "title": "Firewall",
+      "status": "pass",
+      "detail": "Windows Firewall is on for every profile.",
+      "fix": ""
+    },
+    {
+      "id": "AV-01",
+      "area": "Antivirus",
+      "title": "Antivirus",
+      "status": "pass",
+      "detail": "Microsoft Defender Antivirus is on with current definitions.",
+      "fix": ""
+    },
+    {
+      "id": "ENC-01",
+      "area": "Encryption",
+      "title": "Disk encryption",
+      "status": "pass",
+      "detail": "BitLocker protection is On, volume FullyEncrypted.",
+      "fix": ""
+    },
+    {
+      "id": "TIM-01",
+      "area": "Time",
+      "title": "Clock synchronisation",
+      "status": "pass",
+      "detail": "Time comes from time.windows.com,0x9.",
+      "fix": ""
+    },
+    {
+      "id": "RDP-01",
+      "area": "Remote access",
+      "title": "Remote Desktop",
+      "status": "pass",
+      "detail": "Remote Desktop is off.",
+      "fix": ""
+    },
+    {
+      "id": "SMB-01",
+      "area": "Remote access",
+      "title": "SMB version 1",
+      "status": "pass",
+      "detail": "SMBv1 is off.",
+      "fix": ""
+    },
+    {
+      "id": "ACC-03",
+      "area": "Accounts",
+      "title": "Administrators",
+      "status": "pass",
+      "detail": "Administrators: Administrator, itadmin.",
+      "fix": ""
+    }
+  ],
+  "facts": {
+    "schema": 1,
+    "host": {
+      "hostname": "ACCOUNTS-LT02",
+      "platform": "windows",
+      "os": "Microsoft Windows 11 Pro",
+      "os_version": "10.0.22631",
+      "kernel": "22631",
+      "collected_at": "2026-12-18T07:30:00Z",
+      "tool_version": "1.0.0",
+      "is_admin": true
+    },
+    "uptime_seconds": 172800,
+    "cpu": {
+      "count": 8,
+      "load": null,
+      "load_percent": 14.0
+    },
+    "memory": {
+      "total": 17179869184,
+      "available": 9878424780,
+      "swap_total": null,
+      "swap_free": null
+    },
+    "disks": [
+      {
+        "mount": "C:",
+        "fstype": "NTFS",
+        "total": 511101108224,
+        "free": 324270030848,
+        "inodes_total": null,
+        "inodes_free": null
+      }
+    ],
+    "updates": {
+      "manager": "windows-update",
+      "pending": null,
+      "security": null,
+      "lists_age_days": null,
+      "last_installed": "2026-12-09T07:30:00Z",
+      "reboot_required": false,
+      "automatic": true
+    },
+    "firewall": {
+      "enabled": true,
+      "detail": "Windows Firewall is on for every profile",
+      "profiles": {
+        "Domain": true,
+        "Private": true,
+        "Public": true
+      }
+    },
+    "antivirus": {
+      "applicable": true,
+      "products": [
+        {
+          "name": "Microsoft Defender Antivirus",
+          "enabled": true,
+          "realtime": true,
+          "signature_age_days": 0
+        }
+      ]
+    },
+    "encryption": {
+      "system_encrypted": true,
+      "detail": "BitLocker protection is On, volume FullyEncrypted"
+    },
+    "time_sync": {
+      "synchronized": true,
+      "detail": "time comes from time.windows.com,0x9"
+    },
+    "remote_access": {
+      "ssh_installed": false,
+      "ssh_root_login": null,
+      "ssh_password_auth": null,
+      "rdp_enabled": false,
+      "rdp_nla": true,
+      "smb1_enabled": false
+    },
+    "accounts": {
+      "admins": [
+        "Administrator",
+        "itadmin"
+      ],
+      "extra_uid0": [],
+      "guest_enabled": false
+    },
+    "services": {
+      "failed": null
+    },
+    "errors": []
+  }
+}

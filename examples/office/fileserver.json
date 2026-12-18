@@ -1,0 +1,229 @@
+{
+  "tool": "endpoint-health",
+  "version": "1.0.0",
+  "overall": "fail",
+  "counts": {
+    "fail": 2,
+    "warn": 7,
+    "unknown": 0,
+    "info": 0,
+    "pass": 6
+  },
+  "results": [
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on /",
+      "status": "pass",
+      "detail": "41.0 GB free of 98.0 GB (42%).",
+      "fix": ""
+    },
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on /srv",
+      "status": "warn",
+      "detail": "224 GB free of 1863 GB (12%).",
+      "fix": "Find what's large with 'sudo du -xh --max-depth=2 /srv | sort -h | tail', then clear old logs ('sudo journalctl --vacuum-size=200M') and caches ('sudo apt clean')."
+    },
+    {
+      "id": "MEM-01",
+      "area": "Memory",
+      "title": "Available memory",
+      "status": "pass",
+      "detail": "11.2 GB of 16.0 GB available (70%).",
+      "fix": ""
+    },
+    {
+      "id": "CPU-01",
+      "area": "CPU",
+      "title": "Processor load",
+      "status": "pass",
+      "detail": "15-minute load average is 0.28 on 4 CPU cores (0.07 per core).",
+      "fix": ""
+    },
+    {
+      "id": "UPT-01",
+      "area": "Updates",
+      "title": "Time since last restart",
+      "status": "warn",
+      "detail": "Running for 97 days without a restart. Many updates only take effect after one.",
+      "fix": "Schedule a restart outside working hours."
+    },
+    {
+      "id": "UPD-01",
+      "area": "Updates",
+      "title": "Pending updates",
+      "status": "fail",
+      "detail": "14 security updates waiting, 31 in total.",
+      "fix": "Install them with 'sudo apt update && sudo apt upgrade'."
+    },
+    {
+      "id": "UPD-02",
+      "area": "Updates",
+      "title": "Restart needed",
+      "status": "warn",
+      "detail": "Updates have been installed but need a restart to take effect.",
+      "fix": "Restart the machine outside working hours."
+    },
+    {
+      "id": "UPD-03",
+      "area": "Updates",
+      "title": "Automatic updates",
+      "status": "warn",
+      "detail": "Automatic updates are turned off, so fixes depend on someone remembering to install them.",
+      "fix": "sudo apt install unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades"
+    },
+    {
+      "id": "FW-01",
+      "area": "Firewall",
+      "title": "Firewall",
+      "status": "pass",
+      "detail": "Ufw is enabled.",
+      "fix": ""
+    },
+    {
+      "id": "ENC-01",
+      "area": "Encryption",
+      "title": "Disk encryption",
+      "status": "warn",
+      "detail": "/ is not on an encrypted volume. Anyone who takes the disk can read it.",
+      "fix": "Encryption has to be chosen when Linux is installed. For a laptop, plan a reinstall with LUKS; for a server in a locked room this may be acceptable."
+    },
+    {
+      "id": "TIM-01",
+      "area": "Time",
+      "title": "Clock synchronisation",
+      "status": "pass",
+      "detail": "Timedatectl reports NTPSynchronized=yes.",
+      "fix": ""
+    },
+    {
+      "id": "SSH-01",
+      "area": "Remote access",
+      "title": "SSH root login",
+      "status": "fail",
+      "detail": "PermitRootLogin is yes, so root can log in over SSH directly.",
+      "fix": "Set 'PermitRootLogin no' in /etc/ssh/sshd_config and run 'sudo systemctl reload ssh'."
+    },
+    {
+      "id": "SSH-02",
+      "area": "Remote access",
+      "title": "SSH password logins",
+      "status": "warn",
+      "detail": "SSH accepts passwords, so anyone can try to guess them.",
+      "fix": "Give each admin an SSH key, then set 'PasswordAuthentication no' and reload sshd."
+    },
+    {
+      "id": "ACC-03",
+      "area": "Accounts",
+      "title": "Administrators",
+      "status": "pass",
+      "detail": "Administrators: itadmin, root.",
+      "fix": ""
+    },
+    {
+      "id": "SVC-01",
+      "area": "Services",
+      "title": "Failed services",
+      "status": "warn",
+      "detail": "1 service failed: backup-sync.service.",
+      "fix": "See why with 'systemctl status NAME' and 'journalctl -u NAME -b'."
+    }
+  ],
+  "facts": {
+    "schema": 1,
+    "host": {
+      "hostname": "fileserver",
+      "platform": "linux",
+      "os": "Ubuntu 22.04.4 LTS",
+      "os_version": "22.04",
+      "kernel": "6.1.0-28-amd64",
+      "collected_at": "2026-12-18T06:00:00Z",
+      "tool_version": "1.0.0",
+      "is_admin": true
+    },
+    "uptime_seconds": 8380800,
+    "cpu": {
+      "count": 4,
+      "load": [
+        0.4,
+        0.31,
+        0.28
+      ],
+      "load_percent": null
+    },
+    "memory": {
+      "total": 17179869184,
+      "available": 12025908428,
+      "swap_total": 2147483648,
+      "swap_free": 2147483648
+    },
+    "disks": [
+      {
+        "mount": "/",
+        "fstype": "ext4",
+        "total": 105226698752,
+        "free": 44023414784,
+        "inodes_total": 6000000,
+        "inodes_free": 5100000
+      },
+      {
+        "mount": "/srv",
+        "fstype": "ext4",
+        "total": 2000381018112,
+        "free": 240518168576,
+        "inodes_total": 6000000,
+        "inodes_free": 5100000
+      }
+    ],
+    "updates": {
+      "manager": "apt",
+      "pending": 31,
+      "security": 14,
+      "lists_age_days": 1.0,
+      "last_installed": null,
+      "reboot_required": true,
+      "automatic": false
+    },
+    "firewall": {
+      "enabled": true,
+      "detail": "ufw is enabled",
+      "profiles": null
+    },
+    "antivirus": {
+      "applicable": false,
+      "products": null
+    },
+    "encryption": {
+      "system_encrypted": false,
+      "detail": "/ is not on an encrypted volume"
+    },
+    "time_sync": {
+      "synchronized": true,
+      "detail": "timedatectl reports NTPSynchronized=yes"
+    },
+    "remote_access": {
+      "ssh_installed": true,
+      "ssh_root_login": "yes",
+      "ssh_password_auth": true,
+      "rdp_enabled": null,
+      "rdp_nla": null,
+      "smb1_enabled": null
+    },
+    "accounts": {
+      "admins": [
+        "itadmin",
+        "root"
+      ],
+      "extra_uid0": [],
+      "guest_enabled": null
+    },
+    "services": {
+      "failed": [
+        "backup-sync.service"
+      ]
+    },
+    "errors": []
+  }
+}

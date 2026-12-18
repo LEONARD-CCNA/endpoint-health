@@ -1,0 +1,39 @@
+{
+  "errors": [
+    {"collector": "bitlocker", "message": "Access denied"},
+    {"collector": "security_center", "message": "Invalid namespace"}
+  ],
+  "os": {
+    "hostname": "FRONTDESK-01",
+    "caption": "Microsoft Windows 11 Pro",
+    "version": "10.0.22631",
+    "build": "22631",
+    "last_boot": "2026-12-10T06:30:00Z",
+    "now": "2026-12-18T08:30:00Z",
+    "total_kb": 16624532,
+    "free_kb": 2000000,
+    "is_admin": false
+  },
+  "memory": {"available": 7340032000},
+  "cpu": {"count": 8, "load_percent": 23.5},
+  "disks": {"id": "C:", "fs": "NTFS", "size": 255230791680, "free": 21474836480},
+  "defender": {
+    "antivirus_enabled": true,
+    "realtime": true,
+    "signature_age_days": 1,
+    "signature_updated": "2026-12-17T03:14:00Z"
+  },
+  "firewall": [
+    {"name": "Domain", "enabled": true},
+    {"name": "Private", "enabled": false},
+    {"name": "Public", "enabled": false}
+  ],
+  "hotfix": {"id": "KB5048685", "installed": "2026-11-20T00:00:00Z"},
+  "reboot": {"pending": true},
+  "windows_update": {"no_auto_update": 1, "service_start": "Manual"},
+  "rdp": {"deny": 0, "nla": 0},
+  "smb1": {"enabled": false},
+  "admins": "FRONTDESK-01\\Administrator",
+  "guest": {"name": "Guest", "enabled": true},
+  "time": {"text": "Leap Indicator: 0(no warning)\r\nStratum: 4\r\nSource: time.windows.com,0x9\r\n", "exit": 0}
+}

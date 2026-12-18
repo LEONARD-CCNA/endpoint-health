@@ -1,0 +1,210 @@
+{
+  "tool": "endpoint-health",
+  "version": "1.0.0",
+  "overall": "fail",
+  "counts": {
+    "fail": 3,
+    "warn": 1,
+    "unknown": 0,
+    "info": 0,
+    "pass": 9
+  },
+  "results": [
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on C:",
+      "status": "fail",
+      "detail": "9.4 GB free of 238 GB (4%).",
+      "fix": "Empty the Recycle Bin, run Disk Cleanup (cleanmgr) including system files, and move large user files to the file server or OneDrive."
+    },
+    {
+      "id": "MEM-01",
+      "area": "Memory",
+      "title": "Available memory",
+      "status": "pass",
+      "detail": "2.1 GB of 8.0 GB available (26%).",
+      "fix": ""
+    },
+    {
+      "id": "CPU-01",
+      "area": "CPU",
+      "title": "Processor load",
+      "status": "pass",
+      "detail": "The processor was 14% busy when the check ran.",
+      "fix": ""
+    },
+    {
+      "id": "UPT-01",
+      "area": "Updates",
+      "title": "Time since last restart",
+      "status": "pass",
+      "detail": "Restarted 3 days ago.",
+      "fix": ""
+    },
+    {
+      "id": "UPD-01",
+      "area": "Updates",
+      "title": "Windows updates",
+      "status": "fail",
+      "detail": "The last update was installed 71 days ago (08 Oct 2026).",
+      "fix": "Open Settings > Windows Update and install everything offered, then restart. If updates keep failing, run the Windows Update troubleshooter."
+    },
+    {
+      "id": "UPD-03",
+      "area": "Updates",
+      "title": "Automatic updates",
+      "status": "pass",
+      "detail": "Updates install automatically.",
+      "fix": ""
+    },
+    {
+      "id": "FW-01",
+      "area": "Firewall",
+      "title": "Firewall",
+      "status": "pass",
+      "detail": "Windows Firewall is on for every profile.",
+      "fix": ""
+    },
+    {
+      "id": "AV-01",
+      "area": "Antivirus",
+      "title": "Antivirus definitions",
+      "status": "fail",
+      "detail": "Microsoft Defender Antivirus definitions are 9 days old.",
+      "fix": "Run 'Update-MpSignature' in an administrator PowerShell, or update from Windows Security. If it keeps falling behind, check the machine can reach Windows Update."
+    },
+    {
+      "id": "ENC-01",
+      "area": "Encryption",
+      "title": "Disk encryption",
+      "status": "warn",
+      "detail": "BitLocker protection is Off, volume FullyDecrypted. Anyone who takes the disk can read it.",
+      "fix": "Turn on BitLocker (manage-bde -on C: or Control Panel > BitLocker) and keep the recovery key somewhere other than the laptop."
+    },
+    {
+      "id": "TIM-01",
+      "area": "Time",
+      "title": "Clock synchronisation",
+      "status": "pass",
+      "detail": "Time comes from time.windows.com,0x9.",
+      "fix": ""
+    },
+    {
+      "id": "RDP-01",
+      "area": "Remote access",
+      "title": "Remote Desktop",
+      "status": "pass",
+      "detail": "Remote Desktop is off.",
+      "fix": ""
+    },
+    {
+      "id": "SMB-01",
+      "area": "Remote access",
+      "title": "SMB version 1",
+      "status": "pass",
+      "detail": "SMBv1 is off.",
+      "fix": ""
+    },
+    {
+      "id": "ACC-03",
+      "area": "Accounts",
+      "title": "Administrators",
+      "status": "pass",
+      "detail": "Administrators: Administrator, itadmin.",
+      "fix": ""
+    }
+  ],
+  "facts": {
+    "schema": 1,
+    "host": {
+      "hostname": "RECEPTION-PC",
+      "platform": "windows",
+      "os": "Microsoft Windows 10 Pro",
+      "os_version": "10.0.19045",
+      "kernel": "19045",
+      "collected_at": "2026-12-18T07:00:00Z",
+      "tool_version": "1.0.0",
+      "is_admin": true
+    },
+    "uptime_seconds": 259200,
+    "cpu": {
+      "count": 8,
+      "load": null,
+      "load_percent": 14.0
+    },
+    "memory": {
+      "total": 8589934592,
+      "available": 2254857830,
+      "swap_total": null,
+      "swap_free": null
+    },
+    "disks": [
+      {
+        "mount": "C:",
+        "fstype": "NTFS",
+        "total": 255550554112,
+        "free": 10093173145,
+        "inodes_total": null,
+        "inodes_free": null
+      }
+    ],
+    "updates": {
+      "manager": "windows-update",
+      "pending": null,
+      "security": null,
+      "lists_age_days": null,
+      "last_installed": "2026-10-08T07:00:00Z",
+      "reboot_required": false,
+      "automatic": true
+    },
+    "firewall": {
+      "enabled": true,
+      "detail": "Windows Firewall is on for every profile",
+      "profiles": {
+        "Domain": true,
+        "Private": true,
+        "Public": true
+      }
+    },
+    "antivirus": {
+      "applicable": true,
+      "products": [
+        {
+          "name": "Microsoft Defender Antivirus",
+          "enabled": true,
+          "realtime": true,
+          "signature_age_days": 9
+        }
+      ]
+    },
+    "encryption": {
+      "system_encrypted": false,
+      "detail": "BitLocker protection is Off, volume FullyDecrypted"
+    },
+    "time_sync": {
+      "synchronized": true,
+      "detail": "time comes from time.windows.com,0x9"
+    },
+    "remote_access": {
+      "ssh_installed": false,
+      "ssh_root_login": null,
+      "ssh_password_auth": null,
+      "rdp_enabled": false,
+      "rdp_nla": true,
+      "smb1_enabled": false
+    },
+    "accounts": {
+      "admins": [
+        "Administrator",
+        "itadmin"
+      ],
+      "extra_uid0": [],
+      "guest_enabled": false
+    },
+    "services": {
+      "failed": null
+    },
+    "errors": []
+  }
+}

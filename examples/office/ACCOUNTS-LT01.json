@@ -1,0 +1,220 @@
+{
+  "tool": "endpoint-health",
+  "version": "1.0.0",
+  "overall": "fail",
+  "counts": {
+    "fail": 1,
+    "warn": 2,
+    "unknown": 0,
+    "info": 1,
+    "pass": 10
+  },
+  "results": [
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on C:",
+      "status": "pass",
+      "detail": "211 GB free of 476 GB (44%).",
+      "fix": ""
+    },
+    {
+      "id": "MEM-01",
+      "area": "Memory",
+      "title": "Available memory",
+      "status": "pass",
+      "detail": "7.8 GB of 16.0 GB available (49%).",
+      "fix": ""
+    },
+    {
+      "id": "CPU-01",
+      "area": "CPU",
+      "title": "Processor load",
+      "status": "pass",
+      "detail": "The processor was 14% busy when the check ran.",
+      "fix": ""
+    },
+    {
+      "id": "UPT-01",
+      "area": "Updates",
+      "title": "Time since last restart",
+      "status": "pass",
+      "detail": "Restarted 6 days ago.",
+      "fix": ""
+    },
+    {
+      "id": "UPD-01",
+      "area": "Updates",
+      "title": "Windows updates",
+      "status": "pass",
+      "detail": "The last update was installed 12 days ago (06 Dec 2026).",
+      "fix": ""
+    },
+    {
+      "id": "UPD-02",
+      "area": "Updates",
+      "title": "Restart needed",
+      "status": "warn",
+      "detail": "Updates have been installed but need a restart to take effect.",
+      "fix": "Restart the machine outside working hours."
+    },
+    {
+      "id": "UPD-03",
+      "area": "Updates",
+      "title": "Automatic updates",
+      "status": "pass",
+      "detail": "Updates install automatically.",
+      "fix": ""
+    },
+    {
+      "id": "FW-01",
+      "area": "Firewall",
+      "title": "Firewall",
+      "status": "fail",
+      "detail": "Windows Firewall is off for the Public profile. Every listening service is exposed to the network.",
+      "fix": "Turn it back on with 'Set-NetFirewallProfile -All -Enabled True' in an administrator PowerShell."
+    },
+    {
+      "id": "AV-01",
+      "area": "Antivirus",
+      "title": "Antivirus",
+      "status": "pass",
+      "detail": "Microsoft Defender Antivirus is on with current definitions.",
+      "fix": ""
+    },
+    {
+      "id": "ENC-01",
+      "area": "Encryption",
+      "title": "Disk encryption",
+      "status": "pass",
+      "detail": "BitLocker protection is On, volume FullyEncrypted.",
+      "fix": ""
+    },
+    {
+      "id": "TIM-01",
+      "area": "Time",
+      "title": "Clock synchronisation",
+      "status": "pass",
+      "detail": "Time comes from time.windows.com,0x9.",
+      "fix": ""
+    },
+    {
+      "id": "RDP-01",
+      "area": "Remote access",
+      "title": "Remote Desktop",
+      "status": "info",
+      "detail": "Remote Desktop is on, with Network Level Authentication.",
+      "fix": "Make sure port 3389 isn't forwarded from the internet; use a VPN instead."
+    },
+    {
+      "id": "SMB-01",
+      "area": "Remote access",
+      "title": "SMB version 1",
+      "status": "pass",
+      "detail": "SMBv1 is off.",
+      "fix": ""
+    },
+    {
+      "id": "ACC-03",
+      "area": "Accounts",
+      "title": "Administrators",
+      "status": "warn",
+      "detail": "4 accounts have administrator rights: Administrator, accounts1, intern, itadmin.",
+      "fix": "Check each one still needs it. Day-to-day work should use a standard account."
+    }
+  ],
+  "facts": {
+    "schema": 1,
+    "host": {
+      "hostname": "ACCOUNTS-LT01",
+      "platform": "windows",
+      "os": "Microsoft Windows 11 Pro",
+      "os_version": "10.0.22631",
+      "kernel": "22631",
+      "collected_at": "2026-12-18T08:00:00Z",
+      "tool_version": "1.0.0",
+      "is_admin": true
+    },
+    "uptime_seconds": 518400,
+    "cpu": {
+      "count": 8,
+      "load": null,
+      "load_percent": 14.0
+    },
+    "memory": {
+      "total": 17179869184,
+      "available": 8375186227,
+      "swap_total": null,
+      "swap_free": null
+    },
+    "disks": [
+      {
+        "mount": "C:",
+        "fstype": "NTFS",
+        "total": 511101108224,
+        "free": 226559524864,
+        "inodes_total": null,
+        "inodes_free": null
+      }
+    ],
+    "updates": {
+      "manager": "windows-update",
+      "pending": null,
+      "security": null,
+      "lists_age_days": null,
+      "last_installed": "2026-12-06T08:00:00Z",
+      "reboot_required": true,
+      "automatic": true
+    },
+    "firewall": {
+      "enabled": false,
+      "detail": "Windows Firewall is off for the Public profile",
+      "profiles": {
+        "Domain": true,
+        "Private": true,
+        "Public": false
+      }
+    },
+    "antivirus": {
+      "applicable": true,
+      "products": [
+        {
+          "name": "Microsoft Defender Antivirus",
+          "enabled": true,
+          "realtime": true,
+          "signature_age_days": 0
+        }
+      ]
+    },
+    "encryption": {
+      "system_encrypted": true,
+      "detail": "BitLocker protection is On, volume FullyEncrypted"
+    },
+    "time_sync": {
+      "synchronized": true,
+      "detail": "time comes from time.windows.com,0x9"
+    },
+    "remote_access": {
+      "ssh_installed": false,
+      "ssh_root_login": null,
+      "ssh_password_auth": null,
+      "rdp_enabled": true,
+      "rdp_nla": true,
+      "smb1_enabled": false
+    },
+    "accounts": {
+      "admins": [
+        "Administrator",
+        "accounts1",
+        "intern",
+        "itadmin"
+      ],
+      "extra_uid0": [],
+      "guest_enabled": false
+    },
+    "services": {
+      "failed": null
+    },
+    "errors": []
+  }
+}

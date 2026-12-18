@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Example office: endpoint health</title>
+<style>
+:root{--ink:#1b2430;--muted:#5b6675;--line:#dfe3e8;--band:#f4f6f8;
+--fail:#b42318;--warn:#9a4a00;--unknown:#475467;--info:#175cd3;--pass:#067647}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--band)}
+main{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;margin:0}
+h3{font-size:16px;margin:28px 0 10px}
+p{margin:0 0 12px}
+.lede{color:var(--muted);margin-bottom:28px}
+a{color:var(--info)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);table-layout:fixed}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-size:12px;font-weight:600;color:var(--muted);background:#fafbfc}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:600;color:#fff;
+ border-radius:4px;padding:2px 8px;line-height:1.5}
+.s-fail{background:var(--fail)}.s-warn{background:var(--warn)}.s-unknown{background:var(--unknown)}
+.s-info{background:var(--info)}.s-pass{background:var(--pass)}
+.cell-none{color:var(--muted)}
+.matrix td,.matrix th{text-align:center;padding:9px 4px}
+.matrix th{overflow-wrap:normal;font-size:11px}
+.matrix td:first-child,.matrix th:first-child{text-align:left;padding-left:12px}
+.host{background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px 22px 10px;margin-top:28px}
+.host-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:4px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:16px}
+.host table{border-left:0;border-right:0}
+.title{font-weight:600;display:block}
+.fix{display:block;margin-top:4px;color:var(--muted)}
+.fix b{color:var(--ink);font-weight:600}
+.id{display:block;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);margin-top:4px}
+details{margin:14px 0}
+summary{cursor:pointer;color:var(--muted)}
+ul.passed{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+.errors{font-size:13px;color:var(--muted)}
+.m-only{display:none}
+footer{margin-top:32px;color:var(--muted);font-size:13px}
+@media (max-width:720px){
+ main{padding:24px 14px 48px}
+ .problems colgroup,.problems thead,.common colgroup,.common thead{display:none}
+ .problems td{display:block;border:0;padding:4px 12px}
+ .problems tr,.common tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+ .m-only{display:inline}
+ .common td{display:inline;border:0;padding:0 0 0 12px}
+ .common td:nth-child(2){font-weight:600;padding-left:6px}
+ .common td:nth-child(3){display:block;padding-top:4px;color:var(--muted)}
+ .common td:nth-child(4){display:block;padding-top:2px}
+ .matrix{display:block;overflow-x:auto}
+}
+</style></head>
+<body><main>
+<h1>Example office: endpoint health</h1>
+<p class="lede">6 machines checked: 3 at risk, 1 needs attention, 2 healthy.</p>
+<h3>Most common problems</h3>
+<table class="common"><colgroup><col style="width:110px"><col style="width:34%"><col style="width:110px"><col></colgroup>
+<thead><tr><th>Worst</th><th>Problem</th><th>Machines</th><th>Which</th></tr></thead><tbody>
+<tr><td><span class="badge s-fail">Fail</span></td><td>Low disk space</td><td>2 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a>, <a href="#reception-pc">RECEPTION-PC</a></td></tr>
+<tr><td><span class="badge s-fail">Fail</span></td><td>Updates not installed</td><td>2 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a>, <a href="#reception-pc">RECEPTION-PC</a></td></tr>
+<tr><td><span class="badge s-fail">Fail</span></td><td>Antivirus off or out of date</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#reception-pc">RECEPTION-PC</a></td></tr>
+<tr><td><span class="badge s-fail">Fail</span></td><td>Firewall</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#accounts-lt01">ACCOUNTS-LT01</a></td></tr>
+<tr><td><span class="badge s-fail">Fail</span></td><td>SSH root login</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Disk encryption</td><td>2 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a>, <a href="#reception-pc">RECEPTION-PC</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Restart needed</td><td>2 of 6<span class="m-only"> machines</span></td><td><a href="#accounts-lt01">ACCOUNTS-LT01</a>, <a href="#fileserver">fileserver</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Administrators</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#accounts-lt01">ACCOUNTS-LT01</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Report age</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#manager-lt">MANAGER-LT</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>SSH password logins</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Failed services</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Clock synchronisation</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#manager-lt">MANAGER-LT</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Automatic updates</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a></td></tr>
+<tr><td><span class="badge s-warn">Warn</span></td><td>Time since last restart</td><td>1 of 6<span class="m-only"> machines</span></td><td><a href="#fileserver">fileserver</a></td></tr>
+</tbody></table>
+<h3>Every machine at a glance</h3>
+<table class="matrix"><thead><tr><th style="width:170px">Machine</th><th>Storage</th><th>Memory</th><th>CPU</th><th>Updates</th><th>Firewall</th><th>Antivirus</th><th>Encryption</th><th>Time</th><th>Remote access</th><th>Accounts</th><th>Services</th><th>Report</th></tr></thead><tbody>
+<tr><td><a href="#accounts-lt01">ACCOUNTS-LT01</a></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-info">Info</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="cell-none" aria-label="not checked">–</span></td></tr>
+<tr><td><a href="#fileserver">fileserver</a></td><td><span class="badge s-warn">Warn</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="cell-none" aria-label="not checked">–</span></td></tr>
+<tr><td><a href="#reception-pc">RECEPTION-PC</a></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-fail">Fail</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="cell-none" aria-label="not checked">–</span></td></tr>
+<tr><td><a href="#manager-lt">MANAGER-LT</a></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-warn">Warn</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="badge s-warn">Warn</span></td></tr>
+<tr><td><a href="#accounts-lt02">ACCOUNTS-LT02</a></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="cell-none" aria-label="not checked">–</span></td></tr>
+<tr><td><a href="#backup01">backup01</a></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="badge s-pass">OK</span></td><td><span class="cell-none" aria-label="not checked">–</span></td></tr>
+</tbody></table>
+<section class="host" id="accounts-lt01">
+<div class="host-head">
+<h2>ACCOUNTS-LT01</h2><span class="badge s-fail">At risk</span>
+</div>
+<p class="meta">Microsoft Windows 11 Pro · checked 18 Dec 2026, 08:00 UTC · from ACCOUNTS-LT01.json</p>
+<table class="problems"><colgroup><col style="width:110px"><col><col style="width:38%"></colgroup>
+<thead><tr><th>Status</th><th>What we found</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">FW-01</span></td><td><span class="title">Firewall</span>Windows Firewall is off for the Public profile. Every listening service is exposed to the network.</td><td><b class="m-only">Fix: </b>Turn it back on with &#x27;Set-NetFirewallProfile -All -Enabled True&#x27; in an administrator PowerShell.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">UPD-02</span></td><td><span class="title">Restart needed</span>Updates have been installed but need a restart to take effect.</td><td><b class="m-only">Fix: </b>Restart the machine outside working hours.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">ACC-03</span></td><td><span class="title">Administrators</span>4 accounts have administrator rights: Administrator, accounts1, intern, itadmin.</td><td><b class="m-only">Fix: </b>Check each one still needs it. Day-to-day work should use a standard account.</td></tr>
+<tr><td><span class="badge s-info">Info</span><span class="id">RDP-01</span></td><td><span class="title">Remote Desktop</span>Remote Desktop is on, with Network Level Authentication.</td><td><b class="m-only">Fix: </b>Make sure port 3389 isn&#x27;t forwarded from the internet; use a VPN instead.</td></tr>
+</tbody></table>
+<details><summary>10 checks passed</summary><ul class="passed">
+<li><b>Free space on C:</b>: 211 GB free of 476 GB (44%).</li>
+<li><b>Available memory</b>: 7.8 GB of 16.0 GB available (49%).</li>
+<li><b>Processor load</b>: The processor was 14% busy when the check ran.</li>
+<li><b>Time since last restart</b>: Restarted 6 days ago.</li>
+<li><b>Windows updates</b>: The last update was installed 12 days ago (06 Dec 2026).</li>
+<li><b>Automatic updates</b>: Updates install automatically.</li>
+<li><b>Antivirus</b>: Microsoft Defender Antivirus is on with current definitions.</li>
+<li><b>Disk encryption</b>: BitLocker protection is On, volume FullyEncrypted.</li>
+<li><b>Clock synchronisation</b>: Time comes from time.windows.com,0x9.</li>
+<li><b>SMB version 1</b>: SMBv1 is off.</li>
+</ul></details>
+</section>
+<section class="host" id="fileserver">
+<div class="host-head">
+<h2>fileserver</h2><span class="badge s-fail">At risk</span>
+</div>
+<p class="meta">Ubuntu 22.04.4 LTS · checked 18 Dec 2026, 06:00 UTC · from fileserver.json</p>
+<table class="problems"><colgroup><col style="width:110px"><col><col style="width:38%"></colgroup>
+<thead><tr><th>Status</th><th>What we found</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">UPD-01</span></td><td><span class="title">Pending updates</span>14 security updates waiting, 31 in total.</td><td><b class="m-only">Fix: </b>Install them with &#x27;sudo apt update &amp;&amp; sudo apt upgrade&#x27;.</td></tr>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">SSH-01</span></td><td><span class="title">SSH root login</span>PermitRootLogin is yes, so root can log in over SSH directly.</td><td><b class="m-only">Fix: </b>Set &#x27;PermitRootLogin no&#x27; in /etc/ssh/sshd_config and run &#x27;sudo systemctl reload ssh&#x27;.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">STG-01</span></td><td><span class="title">Free space on /srv</span>224 GB free of 1863 GB (12%).</td><td><b class="m-only">Fix: </b>Find what&#x27;s large with &#x27;sudo du -xh --max-depth=2 /srv | sort -h | tail&#x27;, then clear old logs (&#x27;sudo journalctl --vacuum-size=200M&#x27;) and caches (&#x27;sudo apt clean&#x27;).</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">UPT-01</span></td><td><span class="title">Time since last restart</span>Running for 97 days without a restart. Many updates only take effect after one.</td><td><b class="m-only">Fix: </b>Schedule a restart outside working hours.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">UPD-02</span></td><td><span class="title">Restart needed</span>Updates have been installed but need a restart to take effect.</td><td><b class="m-only">Fix: </b>Restart the machine outside working hours.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">UPD-03</span></td><td><span class="title">Automatic updates</span>Automatic updates are turned off, so fixes depend on someone remembering to install them.</td><td><b class="m-only">Fix: </b>sudo apt install unattended-upgrades &amp;&amp; sudo dpkg-reconfigure -plow unattended-upgrades</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">ENC-01</span></td><td><span class="title">Disk encryption</span>/ is not on an encrypted volume. Anyone who takes the disk can read it.</td><td><b class="m-only">Fix: </b>Encryption has to be chosen when Linux is installed. For a laptop, plan a reinstall with LUKS; for a server in a locked room this may be acceptable.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">SSH-02</span></td><td><span class="title">SSH password logins</span>SSH accepts passwords, so anyone can try to guess them.</td><td><b class="m-only">Fix: </b>Give each admin an SSH key, then set &#x27;PasswordAuthentication no&#x27; and reload sshd.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">SVC-01</span></td><td><span class="title">Failed services</span>1 service failed: backup-sync.service.</td><td><b class="m-only">Fix: </b>See why with &#x27;systemctl status NAME&#x27; and &#x27;journalctl -u NAME -b&#x27;.</td></tr>
+</tbody></table>
+<details><summary>6 checks passed</summary><ul class="passed">
+<li><b>Free space on /</b>: 41.0 GB free of 98.0 GB (42%).</li>
+<li><b>Available memory</b>: 11.2 GB of 16.0 GB available (70%).</li>
+<li><b>Processor load</b>: 15-minute load average is 0.28 on 4 CPU cores (0.07 per core).</li>
+<li><b>Firewall</b>: Ufw is enabled.</li>
+<li><b>Clock synchronisation</b>: Timedatectl reports NTPSynchronized=yes.</li>
+<li><b>Administrators</b>: Administrators: itadmin, root.</li>
+</ul></details>
+</section>
+<section class="host" id="reception-pc">
+<div class="host-head">
+<h2>RECEPTION-PC</h2><span class="badge s-fail">At risk</span>
+</div>
+<p class="meta">Microsoft Windows 10 Pro · checked 18 Dec 2026, 07:00 UTC · from RECEPTION-PC.json</p>
+<table class="problems"><colgroup><col style="width:110px"><col><col style="width:38%"></colgroup>
+<thead><tr><th>Status</th><th>What we found</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">STG-01</span></td><td><span class="title">Free space on C:</span>9.4 GB free of 238 GB (4%).</td><td><b class="m-only">Fix: </b>Empty the Recycle Bin, run Disk Cleanup (cleanmgr) including system files, and move large user files to the file server or OneDrive.</td></tr>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">UPD-01</span></td><td><span class="title">Windows updates</span>The last update was installed 71 days ago (08 Oct 2026).</td><td><b class="m-only">Fix: </b>Open Settings &gt; Windows Update and install everything offered, then restart. If updates keep failing, run the Windows Update troubleshooter.</td></tr>
+<tr><td><span class="badge s-fail">Fail</span><span class="id">AV-01</span></td><td><span class="title">Antivirus definitions</span>Microsoft Defender Antivirus definitions are 9 days old.</td><td><b class="m-only">Fix: </b>Run &#x27;Update-MpSignature&#x27; in an administrator PowerShell, or update from Windows Security. If it keeps falling behind, check the machine can reach Windows Update.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">ENC-01</span></td><td><span class="title">Disk encryption</span>BitLocker protection is Off, volume FullyDecrypted. Anyone who takes the disk can read it.</td><td><b class="m-only">Fix: </b>Turn on BitLocker (manage-bde -on C: or Control Panel &gt; BitLocker) and keep the recovery key somewhere other than the laptop.</td></tr>
+</tbody></table>
+<details><summary>9 checks passed</summary><ul class="passed">
+<li><b>Available memory</b>: 2.1 GB of 8.0 GB available (26%).</li>
+<li><b>Processor load</b>: The processor was 14% busy when the check ran.</li>
+<li><b>Time since last restart</b>: Restarted 3 days ago.</li>
+<li><b>Automatic updates</b>: Updates install automatically.</li>
+<li><b>Firewall</b>: Windows Firewall is on for every profile.</li>
+<li><b>Clock synchronisation</b>: Time comes from time.windows.com,0x9.</li>
+<li><b>Remote Desktop</b>: Remote Desktop is off.</li>
+<li><b>SMB version 1</b>: SMBv1 is off.</li>
+<li><b>Administrators</b>: Administrators: Administrator, itadmin.</li>
+</ul></details>
+</section>
+<section class="host" id="manager-lt">
+<div class="host-head">
+<h2>MANAGER-LT</h2><span class="badge s-warn">Needs attention</span>
+</div>
+<p class="meta">Microsoft Windows 11 Pro · checked 06 Dec 2026, 09:00 UTC · from MANAGER-LT.json</p>
+<table class="problems"><colgroup><col style="width:110px"><col><col style="width:38%"></colgroup>
+<thead><tr><th>Status</th><th>What we found</th><th>How to fix it</th></tr></thead><tbody>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">TIM-01</span></td><td><span class="title">Clock synchronisation</span>The clock isn&#x27;t synchronised. Wrong time breaks logins (Kerberos, TOTP), certificates and log timelines.</td><td><b class="m-only">Fix: </b>Run &#x27;w32tm /resync&#x27; as administrator; on a domain the clock should follow the domain controller.</td></tr>
+<tr><td><span class="badge s-warn">Warn</span><span class="id">RPT-01</span></td><td><span class="title">Report age</span>This report is 12 days old, so the machine may have changed since.</td><td><b class="m-only">Fix: </b>Check that the scheduled check still runs on this machine.</td></tr>
+</tbody></table>
+<details><summary>12 checks passed</summary><ul class="passed">
+<li><b>Free space on C:</b>: 640 GB free of 953 GB (67%).</li>
+<li><b>Available memory</b>: 18.0 GB of 32.0 GB available (56%).</li>
+<li><b>Processor load</b>: The processor was 14% busy when the check ran.</li>
+<li><b>Time since last restart</b>: Restarted 1 days ago.</li>
+<li><b>Windows updates</b>: The last update was installed 32 days ago (16 Nov 2026).</li>
+<li><b>Automatic updates</b>: Updates install automatically.</li>
+<li><b>Firewall</b>: Windows Firewall is on for every profile.</li>
+<li><b>Antivirus</b>: ESET Security is on with current definitions.</li>
+<li><b>Disk encryption</b>: BitLocker protection is On, volume FullyEncrypted.</li>
+<li><b>Remote Desktop</b>: Remote Desktop is off.</li>
+<li><b>SMB version 1</b>: SMBv1 is off.</li>
+<li><b>Administrators</b>: Administrators: Administrator, itadmin.</li>
+</ul></details>
+</section>
+<section class="host" id="accounts-lt02">
+<div class="host-head">
+<h2>ACCOUNTS-LT02</h2><span class="badge s-pass">Healthy</span>
+</div>
+<p class="meta">Microsoft Windows 11 Pro · checked 18 Dec 2026, 07:30 UTC · from ACCOUNTS-LT02.json</p>
+<p>Nothing needs fixing.</p>
+<details><summary>13 checks passed</summary><ul class="passed">
+<li><b>Free space on C:</b>: 302 GB free of 476 GB (63%).</li>
+<li><b>Available memory</b>: 9.2 GB of 16.0 GB available (57%).</li>
+<li><b>Processor load</b>: The processor was 14% busy when the check ran.</li>
+<li><b>Time since last restart</b>: Restarted 2 days ago.</li>
+<li><b>Windows updates</b>: The last update was installed 9 days ago (09 Dec 2026).</li>
+<li><b>Automatic updates</b>: Updates install automatically.</li>
+<li><b>Firewall</b>: Windows Firewall is on for every profile.</li>
+<li><b>Antivirus</b>: Microsoft Defender Antivirus is on with current definitions.</li>
+<li><b>Disk encryption</b>: BitLocker protection is On, volume FullyEncrypted.</li>
+<li><b>Clock synchronisation</b>: Time comes from time.windows.com,0x9.</li>
+<li><b>Remote Desktop</b>: Remote Desktop is off.</li>
+<li><b>SMB version 1</b>: SMBv1 is off.</li>
+<li><b>Administrators</b>: Administrators: Administrator, itadmin.</li>
+</ul></details>
+</section>
+<section class="host" id="backup01">
+<div class="host-head">
+<h2>backup01</h2><span class="badge s-pass">Healthy</span>
+</div>
+<p class="meta">Debian GNU/Linux 12 (bookworm) · checked 18 Dec 2026, 06:30 UTC · from backup01.json</p>
+<p>Nothing needs fixing.</p>
+<details><summary>14 checks passed</summary><ul class="passed">
+<li><b>Free space on /</b>: 37.0 GB free of 58.0 GB (64%).</li>
+<li><b>Free space on /backup</b>: 1980 GB free of 3726 GB (53%).</li>
+<li><b>Available memory</b>: 6.1 GB of 8.0 GB available (76%).</li>
+<li><b>Processor load</b>: 15-minute load average is 0.06 on 4 CPU cores (0.01 per core).</li>
+<li><b>Time since last restart</b>: Restarted 8 days ago.</li>
+<li><b>Pending updates</b>: Everything is up to date.</li>
+<li><b>Automatic updates</b>: Updates install automatically.</li>
+<li><b>Firewall</b>: The nftables service is running.</li>
+<li><b>Disk encryption</b>: / is on a LUKS volume.</li>
+<li><b>Clock synchronisation</b>: Timedatectl reports NTPSynchronized=yes.</li>
+<li><b>SSH root login</b>: root can&#x27;t log in over SSH.</li>
+<li><b>SSH password logins</b>: SSH only accepts keys.</li>
+<li><b>Administrators</b>: Administrators: itadmin, root.</li>
+<li><b>Failed services</b>: No services have failed.</li>
+</ul></details>
+</section>
+<footer>Made with endpoint-health 1.0.0. OK means the check passed, ? means it couldn't be read, – means it doesn't apply.</footer>
+</main></body></html>

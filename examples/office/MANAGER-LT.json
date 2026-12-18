@@ -1,0 +1,225 @@
+{
+  "tool": "endpoint-health",
+  "version": "1.0.0",
+  "overall": "warn",
+  "counts": {
+    "fail": 0,
+    "warn": 2,
+    "unknown": 0,
+    "info": 0,
+    "pass": 12
+  },
+  "results": [
+    {
+      "id": "STG-01",
+      "area": "Storage",
+      "title": "Free space on C:",
+      "status": "pass",
+      "detail": "640 GB free of 953 GB (67%).",
+      "fix": ""
+    },
+    {
+      "id": "MEM-01",
+      "area": "Memory",
+      "title": "Available memory",
+      "status": "pass",
+      "detail": "18.0 GB of 32.0 GB available (56%).",
+      "fix": ""
+    },
+    {
+      "id": "CPU-01",
+      "area": "CPU",
+      "title": "Processor load",
+      "status": "pass",
+      "detail": "The processor was 14% busy when the check ran.",
+      "fix": ""
+    },
+    {
+      "id": "UPT-01",
+      "area": "Updates",
+      "title": "Time since last restart",
+      "status": "pass",
+      "detail": "Restarted 1 days ago.",
+      "fix": ""
+    },
+    {
+      "id": "UPD-01",
+      "area": "Updates",
+      "title": "Windows updates",
+      "status": "pass",
+      "detail": "The last update was installed 32 days ago (16 Nov 2026).",
+      "fix": ""
+    },
+    {
+      "id": "UPD-03",
+      "area": "Updates",
+      "title": "Automatic updates",
+      "status": "pass",
+      "detail": "Updates install automatically.",
+      "fix": ""
+    },
+    {
+      "id": "FW-01",
+      "area": "Firewall",
+      "title": "Firewall",
+      "status": "pass",
+      "detail": "Windows Firewall is on for every profile.",
+      "fix": ""
+    },
+    {
+      "id": "AV-01",
+      "area": "Antivirus",
+      "title": "Antivirus",
+      "status": "pass",
+      "detail": "ESET Security is on with current definitions.",
+      "fix": ""
+    },
+    {
+      "id": "ENC-01",
+      "area": "Encryption",
+      "title": "Disk encryption",
+      "status": "pass",
+      "detail": "BitLocker protection is On, volume FullyEncrypted.",
+      "fix": ""
+    },
+    {
+      "id": "TIM-01",
+      "area": "Time",
+      "title": "Clock synchronisation",
+      "status": "warn",
+      "detail": "The clock isn't synchronised. Wrong time breaks logins (Kerberos, TOTP), certificates and log timelines.",
+      "fix": "Run 'w32tm /resync' as administrator; on a domain the clock should follow the domain controller."
+    },
+    {
+      "id": "RDP-01",
+      "area": "Remote access",
+      "title": "Remote Desktop",
+      "status": "pass",
+      "detail": "Remote Desktop is off.",
+      "fix": ""
+    },
+    {
+      "id": "SMB-01",
+      "area": "Remote access",
+      "title": "SMB version 1",
+      "status": "pass",
+      "detail": "SMBv1 is off.",
+      "fix": ""
+    },
+    {
+      "id": "ACC-03",
+      "area": "Accounts",
+      "title": "Administrators",
+      "status": "pass",
+      "detail": "Administrators: Administrator, itadmin.",
+      "fix": ""
+    },
+    {
+      "id": "RPT-01",
+      "area": "Report",
+      "title": "Report age",
+      "status": "warn",
+      "detail": "This report is 12 days old, so the machine may have changed since.",
+      "fix": "Check that the scheduled check still runs on this machine."
+    }
+  ],
+  "facts": {
+    "schema": 1,
+    "host": {
+      "hostname": "MANAGER-LT",
+      "platform": "windows",
+      "os": "Microsoft Windows 11 Pro",
+      "os_version": "10.0.22631",
+      "kernel": "22631",
+      "collected_at": "2026-12-06T09:00:00Z",
+      "tool_version": "1.0.0",
+      "is_admin": true
+    },
+    "uptime_seconds": 86400,
+    "cpu": {
+      "count": 8,
+      "load": null,
+      "load_percent": 14.0
+    },
+    "memory": {
+      "total": 34359738368,
+      "available": 19327352832,
+      "swap_total": null,
+      "swap_free": null
+    },
+    "disks": [
+      {
+        "mount": "C:",
+        "fstype": "NTFS",
+        "total": 1023275958272,
+        "free": 687194767360,
+        "inodes_total": null,
+        "inodes_free": null
+      }
+    ],
+    "updates": {
+      "manager": "windows-update",
+      "pending": null,
+      "security": null,
+      "lists_age_days": null,
+      "last_installed": "2026-11-16T09:00:00Z",
+      "reboot_required": false,
+      "automatic": true
+    },
+    "firewall": {
+      "enabled": true,
+      "detail": "Windows Firewall is on for every profile",
+      "profiles": {
+        "Domain": true,
+        "Private": true,
+        "Public": true
+      }
+    },
+    "antivirus": {
+      "applicable": true,
+      "products": [
+        {
+          "name": "Microsoft Defender Antivirus",
+          "enabled": false,
+          "realtime": false,
+          "signature_age_days": 0
+        },
+        {
+          "name": "ESET Security",
+          "enabled": true,
+          "realtime": true,
+          "signature_age_days": 0,
+          "out_of_date": false
+        }
+      ]
+    },
+    "encryption": {
+      "system_encrypted": true,
+      "detail": "BitLocker protection is On, volume FullyEncrypted"
+    },
+    "time_sync": {
+      "synchronized": false,
+      "detail": "the clock isn't synchronised (source: Local CMOS Clock)"
+    },
+    "remote_access": {
+      "ssh_installed": false,
+      "ssh_root_login": null,
+      "ssh_password_auth": null,
+      "rdp_enabled": false,
+      "rdp_nla": true,
+      "smb1_enabled": false
+    },
+    "accounts": {
+      "admins": [
+        "Administrator",
+        "itadmin"
+      ],
+      "extra_uid0": [],
+      "guest_enabled": false
+    },
+    "services": {
+      "failed": null
+    },
+    "errors": []
+  }
+}

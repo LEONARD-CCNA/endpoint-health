@@ -20,6 +20,8 @@ GROUP_TITLES = {
     "UPD-01": "Updates not installed",
     "AV-01": "Antivirus off or out of date",
 }
+FIX_LABEL = '<b class="m-only">Fix: </b>'
+NO_FIX = '<span class="cell-none">–</span>'
 SYMBOL = {PASS: "OK", INFO: "Info", UNKNOWN: "?", WARN: "Warn", FAIL: "Fail"}
 
 
@@ -109,7 +111,9 @@ def to_text(host: Host, colour: bool = False, show_passed: bool = False) -> str:
 def to_csv(hosts: list[Host]) -> str:
     areas = _areas(hosts)
     buf = io.StringIO()
-    writer = csv.writer(buf)
+    # "\n" here; text-mode writes add "\r" on Windows. csv's default "\r\n"
+    # would come out as "\r\r\n" there, a blank line after every row.
+    writer = csv.writer(buf, lineterminator="\n")
     writer.writerow(["host", "os", "collected_at", "overall", "fail", "warn", "unknown", *areas])
     for host in hosts:
         c = host.counts
@@ -245,10 +249,11 @@ def _host_section(host: Host, anchor: str, standalone: bool) -> str:
         out.append('<table class="problems"><colgroup><col style="width:110px"><col><col style="width:38%"></colgroup>')
         out.append("<thead><tr><th>Status</th><th>What we found</th><th>How to fix it</th></tr></thead><tbody>")
         for r in problems:
+            fix_cell = (FIX_LABEL + escape(r.fix)) if r.fix else NO_FIX
             out.append(
                 f"<tr><td>{_cell(r.status)}<span class=\"id\">{escape(r.id)}</span></td>"
                 f"<td><span class=\"title\">{escape(r.title)}</span>{escape(r.detail)}</td>"
-                f"<td>{'<b class=\"m-only\">Fix: </b>' + escape(r.fix) if r.fix else '<span class=\"cell-none\">–</span>'}</td></tr>"
+                f"<td>{fix_cell}</td></tr>"
             )
         out.append("</tbody></table>")
     else:

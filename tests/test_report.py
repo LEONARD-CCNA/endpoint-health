@@ -139,3 +139,25 @@ def test_examples_are_up_to_date():
         facts["host"]["tool_version"] = saved["host"]["tool_version"]
         assert saved == json.loads(json.dumps(facts))
     assert parse_iso("2026-12-18T09:00:00Z") == make_samples.NOW
+
+
+def test_compare_command(tmp_path, capsys):
+    import json
+
+    from endpointhealth.cli import main
+    source = next((Path(__file__).resolve().parent.parent / "examples" / "office").glob("fileserver.json"))
+    before = json.loads(source.read_text(encoding="utf-8"))
+    after = json.loads(source.read_text(encoding="utf-8"))
+    facts = after.get("facts", after)
+    facts["services"]["failed"] = (facts["services"]["failed"] or []) + ["smbd.service"]
+    facts["accounts"]["extra_uid0"] = ["backdoor"]
+    old, new = tmp_path / "old.json", tmp_path / "new.json"
+    old.write_text(json.dumps(before)), new.write_text(json.dumps(after))
+    assert main(["compare", str(old), str(new)]) == 0
+    out = capsys.readouterr().out
+    assert "New or worse" in out and "Hidden root accounts" in out
+    assert main(["compare", str(old), str(new), "--fail-on", "fail"]) == 2
+    assert main(["compare", str(old), str(old), "--fail-on", "fail"]) == 0
+    other = source.with_name("backup01.json")
+    assert main(["compare", str(old), str(other)]) == 1
+    assert "different machines" in capsys.readouterr().err

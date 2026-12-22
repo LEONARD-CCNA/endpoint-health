@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 
 from endpointhealth.checks import (
-    DEFAULTS, FAIL, PASS, UNKNOWN, WARN, ThresholdError, counts, evaluate, load_thresholds, overall,
+    DEFAULTS, FAIL, PASS, UNKNOWN, WARN, ThresholdError, changes, counts, evaluate, load_thresholds, overall,
 )
 from endpointhealth.facts import iso, new_facts, parse_iso
 
@@ -234,3 +234,43 @@ def test_defaults_are_not_modified():
     th = load_thresholds()
     th["disk"]["warn_free_percent"] = 99
     assert DEFAULTS["disk"]["warn_free_percent"] == 20
+
+
+def _windows_av(*products):
+    f = healthy_linux()
+    f["host"]["platform"] = "windows"
+    f["updates"]["last_installed"] = iso(NOW)
+    f["antivirus"] = {"applicable": True, "products": list(products)}
+    return by_id(f)["AV-01"]
+
+
+def test_old_definitions_arent_hidden_by_a_second_products_warning():
+    stale = {"name": "Defender", "enabled": True, "realtime": True, "signature_age_days": 30, "out_of_date": True}
+    other = {"name": "Other AV", "enabled": True, "realtime": True, "out_of_date": True}
+    for products in ([stale, other], [other, stale]):
+        r = _windows_av(*products)
+        assert r.status == FAIL and "30 days old" in r.detail
+
+
+def test_an_empty_drive_isnt_a_full_one():
+    f = healthy_linux()
+    f["disks"].append({"mount": "D:", "total": 0, "free": 0})
+    assert [r.title for r in evaluate(f, now=NOW) if r.id == "STG-01"] == ["Free space on /"]
+
+
+def test_changes_between_two_checks():
+    before, after = healthy_linux(), healthy_linux()
+    before["firewall"].update(enabled=False, detail="ufw is installed but disabled")
+    before["updates"]["reboot_required"] = after["updates"]["reboot_required"] = True
+    after["services"]["failed"] = ["nginx.service"]
+    c = changes(evaluate(before, now=NOW), evaluate(after, now=NOW))
+    assert [r.id for r in c["worse"]] == ["SVC-01"]
+    assert [r.id for r in c["better"]] == ["FW-01"]
+    assert [r.id for r in c["still"]] == ["UPD-02"]
+
+
+def test_a_problem_that_can_no_longer_be_read_isnt_called_fixed():
+    before, after = healthy_linux(), healthy_linux()
+    before["firewall"].update(enabled=False, detail="off")
+    after["firewall"].update(enabled=None, detail=None)
+    assert changes(evaluate(before, now=NOW), evaluate(after, now=NOW))["better"] == []

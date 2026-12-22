@@ -61,7 +61,7 @@ needs, it's reported as unknown, with a note saying how to include it. It never 
 | Antivirus | Microsoft Defender, plus any product registered with Security Center; real-time protection and definition age | not checked |
 | Encryption | BitLocker on the system drive | whether `/` sits on a LUKS volume |
 | Time | `w32tm` source | `timedatectl` or chrony |
-| Remote access | Remote Desktop and Network Level Authentication, SMBv1 | SSH root login and password logins, read from `sshd_config` and its includes the way sshd does (first value wins, `Match` blocks ignored) |
+| Remote access | Remote Desktop and Network Level Authentication, SMBv1 | SSH root login and password logins, read from `sshd_config` and its includes the way sshd does (first value wins, `Match` blocks ignored). Keyboard-interactive logins through PAM count as password logins |
 | Accounts | members of Administrators (found by SID, so any language works), Guest account | sudo/wheel members, extra accounts with UID 0 |
 | Services | | failed systemd units |
 
@@ -93,6 +93,15 @@ endpoint-health fleet /mnt/it/health --html health.html --csv health.csv
 The fleet command recalculates every finding from the saved facts, so a change to the limits applies to old
 reports too. If a machine reported more than once it uses the newest report, and it flags any report more than
 seven days old, because that usually means the scheduled task stopped running.
+
+To see what changed on one machine, compare two of its saved reports:
+
+```bash
+endpoint-health compare fileserver-monday.json fileserver-friday.json
+```
+
+It lists what's new or worse, what was fixed and what's still waiting. With `--fail-on fail` it exits with status 2
+only when something has newly got that bad, so a known problem doesn't raise an alarm every day.
 
 ## Changing the limits
 
@@ -154,7 +163,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-89 tests:
+95 tests:
 
 - The Linux collector is tested against a fake machine: recorded `/proc` files, `apt-get -s` output, `lsblk`
   trees with and without LUKS, `sshd_config` with includes and `Match` blocks, and files it isn't allowed to read.

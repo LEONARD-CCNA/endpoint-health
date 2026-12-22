@@ -374,7 +374,24 @@ def _ssh(system: System, facts: dict) -> None:
     options = sshd_options(system)
     # OpenSSH defaults since 7.0
     ra["ssh_root_login"] = options.get("permitrootlogin", "prohibit-password").lower()
-    ra["ssh_password_auth"] = options.get("passwordauthentication", "yes").lower() == "yes"
+    ra["ssh_password_auth"] = accepts_passwords(options)
+
+
+def accepts_passwords(options: dict) -> bool:
+    """Whether someone can log in to sshd by typing a password.
+
+    PasswordAuthentication isn't the whole story: with UsePAM on, keyboard-interactive logins ask PAM for the same
+    password, and that is on unless KbdInteractiveAuthentication (ChallengeResponseAuthentication before
+    OpenSSH 8.7) turns it off. If AuthenticationMethods makes every login use a key as well, a password alone
+    isn't enough.
+    """
+    methods = options.get("authenticationmethods", "any").lower().split()
+    if methods and methods != ["any"] and all("publickey" in m.split(",") for m in methods):
+        return False
+    if options.get("passwordauthentication", "yes").lower() == "yes":
+        return True
+    keyboard = options.get("kbdinteractiveauthentication", options.get("challengeresponseauthentication", "yes"))
+    return keyboard.lower() == "yes" and options.get("usepam", "no").lower() == "yes"
 
 
 # --- accounts -------------------------------------------------------------

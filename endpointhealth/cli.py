@@ -1,4 +1,4 @@
-"""Command line: endpoint-health check | fleet"""
+"""Command line: endpoint-health check | fleet | compare"""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .checks import FAIL, RANK, WARN, ThresholdError, evaluate, load_thresholds
+from .checks import FAIL, RANK, WARN, ThresholdError, changes, evaluate, load_thresholds
 from .facts import parse_iso
 from .report import Host, read_facts, to_csv, to_html, to_json, to_text
 
@@ -102,6 +102,32 @@ def cmd_fleet(args) -> int:
     return _exit_code(hosts, args.fail_on)
 
 
+def cmd_compare(args) -> int:
+    thresholds = load_thresholds(args.thresholds)
+    sides = []
+    for path in (args.before, args.after):
+        facts = read_facts(Path(path).read_text(encoding="utf-8"))
+        # Each report is judged as of the day it was made, so an old one isn't marked down for being old.
+        when = parse_iso(facts["host"].get("collected_at"))
+        sides.append((Host(facts, evaluate(facts, thresholds, when), source=path), when))
+    (old, old_when), (new, new_when) = sides
+    if old.name.lower() != new.name.lower():
+        raise ValueError(f"these reports are from different machines ({old.name} and {new.name})")
+    c = changes(old.results, new.results)
+    days = f"{old_when:%d %b %Y} to {new_when:%d %b %Y}" if old_when and new_when else "two reports"
+    print(f"{new.name}, {days}: {len(c['worse'])} new or worse, {len(c['better'])} fixed or better, "
+          f"{len(c['still'])} still to fix.")
+    for heading, key in (("New or worse", "worse"), ("Fixed or better", "better"), ("Still to fix", "still")):
+        if c[key]:
+            print(f"\n{heading}")
+            for r in sorted(c[key], key=lambda r: (-RANK[r.status], r.area)):
+                print(f"  {r.status.upper():<5} {r.area}: {r.title}. {r.detail}")
+    if args.fail_on:
+        limit = RANK[FAIL if args.fail_on == "fail" else WARN]
+        return 2 if any(RANK[r.status] >= limit for r in c["worse"]) else 0
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="endpoint-health",
@@ -129,6 +155,13 @@ def build_parser() -> argparse.ArgumentParser:
     fleet.add_argument("--title", help="heading for the HTML report")
     fleet.add_argument("--now", metavar="TIME", help="evaluate as if it were this time (for repeatable reports)")
     fleet.set_defaults(func=cmd_fleet)
+
+    compare = sub.add_parser("compare", help="show what changed between two saved reports from one machine")
+    compare.add_argument("before", help="the earlier JSON report")
+    compare.add_argument("after", help="the later JSON report")
+    compare.add_argument("--thresholds", metavar="FILE", help="TOML file that changes the limits")
+    compare.add_argument("--fail-on", choices=["warn", "fail"], help="exit with status 2 if something got this bad")
+    compare.set_defaults(func=cmd_compare)
     return parser
 
 

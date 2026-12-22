@@ -270,3 +270,13 @@ def test_empty_machine_does_not_crash():
     assert facts["host"]["hostname"] == "testhost"
     assert facts["disks"] is None
     assert facts["antivirus"]["applicable"] is False
+
+
+def test_keyboard_interactive_is_a_password_login_too():
+    from endpointhealth.linux import accepts_passwords
+    base = {"passwordauthentication": "no", "usepam": "yes"}
+    assert accepts_passwords(base) is True
+    assert accepts_passwords(base | {"kbdinteractiveauthentication": "no"}) is False
+    assert accepts_passwords(base | {"challengeresponseauthentication": "no"}) is False
+    assert accepts_passwords({"passwordauthentication": "no"}) is False  # UsePAM is off by default
+    assert accepts_passwords({"authenticationmethods": "publickey,password"}) is False

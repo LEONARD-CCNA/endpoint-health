@@ -118,6 +118,8 @@ def check_disks(facts, th):
         return
     t = th["disk"]
     for d in disks:
+        if not d.get("total"):
+            continue  # an empty card reader or DVD drive isn't a full disk
         free_pct = pct(d["free"], d["total"])
         title = f"Free space on {d['mount']}"
         detail = f"{gb(d['free'])} free of {gb(d['total'])} ({free_pct:.0f}%)."
@@ -299,12 +301,15 @@ def check_antivirus(facts, th):
     worst = None
     for p in active:
         age = p.get("signature_age_days")
-        if p.get("out_of_date"):
-            worst = (WARN, f"{p['name']} reports its definitions are out of date.")
-        elif age is not None and age > t["warn_signature_days"]:
+        if age is not None and age > t["warn_signature_days"]:
             status = FAIL if age > t["fail_signature_days"] else WARN
-            if worst is None or RANK[status] > RANK[worst[0]]:
-                worst = (status, f"{p['name']} definitions are {plural(int(age), 'day')} old.")
+            problem = (status, f"{p['name']} definitions are {plural(int(age), 'day')} old.")
+        elif p.get("out_of_date"):
+            problem = (WARN, f"{p['name']} reports its definitions are out of date.")
+        else:
+            continue
+        if worst is None or RANK[problem[0]] > RANK[worst[0]]:
+            worst = problem
     if worst:
         yield Result("AV-01", "Antivirus", "Antivirus definitions", worst[0], worst[1],
                      "Run 'Update-MpSignature' in an administrator PowerShell, or update from Windows Security. "
@@ -360,7 +365,8 @@ def check_remote_access(facts, th):
         if ra.get("ssh_password_auth"):
             yield Result("SSH-02", "Remote access", "SSH password logins", WARN,
                          "SSH accepts passwords, so anyone can try to guess them.",
-                         "Give each admin an SSH key, then set 'PasswordAuthentication no' and reload sshd.")
+                         "Give each admin an SSH key, then set 'PasswordAuthentication no' and "
+                         "'KbdInteractiveAuthentication no' and reload sshd.")
         elif ra.get("ssh_password_auth") is False:
             yield Result("SSH-02", "Remote access", "SSH password logins", PASS, "SSH only accepts keys.")
 
@@ -455,6 +461,19 @@ def overall(results: list[Result]) -> str:
     if worst >= RANK[WARN]:
         return WARN
     return PASS
+
+
+def changes(before: list[Result], after: list[Result]) -> dict:
+    """What got worse, what got better, and what's still wrong, between two checks of one machine."""
+    old = {(r.id, r.title): r for r in before}
+    new = {(r.id, r.title): r for r in after}
+    bad = (WARN, FAIL)
+    worse = [r for k, r in new.items() if r.status in bad and (k not in old or RANK[r.status] > RANK[old[k].status])]
+    better = [r for k, r in old.items() if r.status in bad and (k not in new or RANK[new[k].status] < RANK[r.status])
+              and not (k in new and new[k].status == UNKNOWN)]
+    moved = {(r.id, r.title) for r in worse + better}
+    still = [r for k, r in new.items() if r.status in bad and k not in moved]
+    return {"worse": worse, "better": better, "still": still}
 
 
 def counts(results: list[Result]) -> dict:
